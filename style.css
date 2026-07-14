@@ -138,28 +138,47 @@ body::before {
 .keyboard-area {
   width: 100%; background: var(--paper-dark);
   border: 2.5px solid var(--ink); border-radius: 16px;
-  padding: 16px 12px; overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  padding: 16px 12px; overflow: visible;
 }
-.piano { display: flex; justify-content: flex-start; min-width: fit-content; }
-.piano-inner { position: relative; display: inline-block; }
-.white-keys { display: flex; gap: 3px; }
+.piano {
+  display: flex; justify-content: center; gap: 4px;
+  width: 100%;
+}
+.octave-group {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.white-keys { display: flex; gap: 2px; }
+.white-key-wrap {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
 .white-key {
-  width: 48px; height: 110px;
+  width: 100%;
+  height: 110px;
   background: var(--paper); border: 2px solid var(--ink);
   border-radius: 0 0 10px 10px; cursor: pointer;
   display: flex; align-items: flex-end; justify-content: center;
   padding-bottom: 10px; font-size: 14px; font-family: var(--font);
   color: var(--ink); transition: all 0.12s; user-select: none;
   -webkit-tap-highlight-color: transparent;
+  min-width: 0;
 }
 .white-key:hover { background: #E8DFD0; }
 .white-key:active { background: #D8CFC0; }
 .white-key.correct { background: var(--correct); border-color: #4CAF50; }
 .white-key.wrong { background: var(--wrong); border-color: #D4537E; }
-.black-keys { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; }
+.white-key.disabled-key {
+  background: var(--paper-dark); cursor: default; opacity: 0.4; pointer-events: none;
+}
 .black-key {
-  position: absolute; width: 30px; height: 70px;
+  position: absolute;
+  top: 0;
+  width: 60%;
+  right: calc(-30% - 1px);
+  height: 70px;
   background: var(--ink); border: 2px solid var(--ink);
   border-radius: 0 0 6px 6px; cursor: pointer;
   display: flex; align-items: flex-end; justify-content: center;
@@ -167,6 +186,9 @@ body::before {
   color: var(--paper); transition: all 0.12s;
   pointer-events: auto; z-index: 2; user-select: none;
   -webkit-tap-highlight-color: transparent;
+}
+.black-key.disabled-key {
+  background: transparent; border: none; cursor: default; opacity: 0; pointer-events: none;
 }
 .black-key:hover { background: #4A4230; }
 .black-key:active { background: #5A5240; }
@@ -382,8 +404,8 @@ body::before {
 @media (max-width: 480px) {
   .title { font-size: 32px; }
   .container { padding: 12px; }
-  .white-key { width: 38px; height: 90px; font-size: 12px; }
-  .black-key { width: 26px; height: 58px; font-size: 10px; }
+  .white-key { height: 90px; font-size: 12px; }
+  .black-key { height: 58px; font-size: 10px; }
   .animal-emoji { font-size: 60px; }
   .btn-play { font-size: 18px; padding: 8px 32px; }
 }
