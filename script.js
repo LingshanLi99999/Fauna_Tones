@@ -112,37 +112,58 @@ function renderAnimal() {
 
 function renderKeyboard(notes) {
   var container = document.getElementById('keyboard-area');
-  var whiteNotes = notes.filter(function(n) { return n.indexOf('#') === -1; });
-  var blackNotes = notes.filter(function(n) { return n.indexOf('#') !== -1; });
 
-  var W = 51; // white key total width (48 + 3 gap)
-  var BK = 30; // black key width
-
-  var html = '<div class="piano"><div class="piano-inner">';
-  html += '<div class="white-keys">';
-  whiteNotes.forEach(function(note) {
-    var label = note.replace(/3|4/g, '');
-    html += '<div class="key white-key" data-note="' + note + '">' + label + '</div>';
+  // Group notes by octave
+  var octaveGroups = {};
+  notes.forEach(function(n) {
+    var oct = n.slice(-1);
+    if (!octaveGroups[oct]) octaveGroups[oct] = [];
+    octaveGroups[oct].push(n);
   });
-  html += '</div>';
 
-  if (blackNotes.length > 0) {
-    html += '<div class="black-keys">';
-    blackNotes.forEach(function(note) {
-      var base = note[0];
-      var octave = note.slice(-1);
-      var matchNote = base + octave;
-      var whiteIdx = whiteNotes.findIndex(function(n) { return n === matchNote; });
-      if (whiteIdx >= 0 && whiteIdx < whiteNotes.length - 1) {
-        var left = whiteIdx * W + 48 + 1.5 - BK / 2;
-        var label = note.replace(/\d/g, '');
-        html += '<div class="key black-key" data-note="' + note + '" style="left:' + left + 'px;">' + label + '</div>';
+  // Build octave groups in order
+  var octaves = Object.keys(octaveGroups).sort();
+  var html = '<div class="piano">';
+
+  octaves.forEach(function(oct) {
+    var groupNotes = octaveGroups[oct];
+    var whiteOrder = ['C','D','E','F','G','A','B'];
+    // Black key that sits between this white key and the next (null = none)
+    var blackAfter = { 'C': 'C#', 'D': 'D#', 'E': null, 'F': 'F#', 'G': 'G#', 'A': 'A#', 'B': null };
+
+    html += '<div class="octave-group" data-octave="' + oct + '">';
+    html += '<div class="white-keys">';
+
+    whiteOrder.forEach(function(name) {
+      var fullNote = name + oct;
+      var hasNote = groupNotes.indexOf(fullNote) !== -1;
+
+      // Each white key is wrapped so its black key can anchor to it
+      html += '<div class="white-key-wrap">';
+      if (hasNote) {
+        html += '<div class="key white-key" data-note="' + fullNote + '">' + name + '</div>';
+      } else {
+        html += '<div class="white-key disabled-key">' + name + '</div>';
       }
-    });
-    html += '</div>';
-  }
 
-  html += '</div></div>';
+      // Black key attached to this wrapper (positioned relative to it)
+      if (blackAfter[name]) {
+        var blackFull = blackAfter[name] + oct;
+        var hasBlack = groupNotes.indexOf(blackFull) !== -1;
+        if (hasBlack) {
+          html += '<div class="key black-key" data-note="' + blackFull + '">' + blackAfter[name] + '</div>';
+        } else {
+          html += '<div class="black-key disabled-key"></div>';
+        }
+      }
+      html += '</div>'; // white-key-wrap
+    });
+
+    html += '</div>'; // white-keys
+    html += '</div>'; // octave-group
+  });
+
+  html += '</div>'; // piano
   container.innerHTML = html;
 
   container.querySelectorAll('.key').forEach(function(key) {
